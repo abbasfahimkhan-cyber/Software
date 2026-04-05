@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: books
+    // Fields:
+    //   - title: string (required)
+    //   - author: string (optional)
+    //   - isbn: string (optional)
+    //   - category: string (optional)
+    //   - gradeLevel: string (required, Grade 1 to 10)
+    //   - totalStock: number (required)
+    //   - availableStock: number (required)
+    //
+    // Collection: arrivals
+    // Fields:
+    //   - bookId: string (required)
+    //   - quantityReceived: number (required)
+    //   - arrivalDate: timestamp (required)
+    //   - supplier: string (optional)
+    //
+    // Collection: distributions
+    // Fields:
+    //   - bookId: string (required)
+    //   - studentName: string (required)
+    //   - studentId: string (optional)
+    //   - gradeLevel: string (required)
+    //   - classSection: string (optional)
+    //   - distributionDate: timestamp (required)
+    //   - quantity: number (required)
+    //
+    // Collection: users
+    // Fields:
+    //   - email: string (required)
+    //   - role: string (required, admin/staff)
+    //   - displayName: string (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "abbasfahimkhan@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isStaff() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff' || isAdmin());
+    }
+
+    function isValidBook(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.gradeLevel is string && data.gradeLevel.size() > 0 &&
+             data.totalStock is number && data.totalStock >= 0 &&
+             data.availableStock is number && data.availableStock >= 0;
+    }
+
+    function isValidArrival(data) {
+      return data.bookId is string &&
+             data.quantityReceived is number && data.quantityReceived > 0 &&
+             data.arrivalDate is timestamp;
+    }
+
+    function isValidDistribution(data) {
+      return data.bookId is string &&
+             data.studentName is string && data.studentName.size() > 0 &&
+             data.gradeLevel is string &&
+             data.distributionDate is timestamp &&
+             data.quantity is number && data.quantity > 0;
+    }
+
+    function isValidUser(data) {
+      return data.email is string && data.email.size() > 0 &&
+             data.role in ['admin', 'staff'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && (request.auth.uid == userId || isAdmin()) && isValidUser(request.resource.data);
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isAdmin()) && isValidUser(request.resource.data);
+    }
+
+    match /books/{bookId} {
+      allow read: if isAuthenticated();
+      allow create: if isStaff() && isValidBook(request.resource.data);
+      allow update: if isStaff() && isValidBook(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /arrivals/{arrivalId} {
+      allow read: if isAuthenticated();
+      allow create: if isStaff() && isValidArrival(request.resource.data);
+      allow update: if isStaff() && isValidArrival(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /distributions/{distributionId} {
+      allow read: if isAuthenticated();
+      allow create: if isStaff() && isValidDistribution(request.resource.data);
+      allow update: if isStaff() && isValidDistribution(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

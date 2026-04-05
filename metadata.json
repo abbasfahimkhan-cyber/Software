@@ -1,0 +1,5 @@
+{
+  "name": "Scholastic Inventory System",
+  "description": "A comprehensive book inventory and distribution management system for schools, tracking stock from arrival to student distribution across Grade 1 to 10.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "Book": {
+      "title": "Book",
+      "description": "Represents a book in the school inventory.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The title of the book." },
+        "author": { "type": "string", "description": "The author of the book." },
+        "isbn": { "type": "string", "description": "The ISBN of the book." },
+        "category": { "type": "string", "description": "The category of the book (e.g., Science, Math)." },
+        "gradeLevel": { "type": "string", "description": "The grade level for which the book is intended (Grade 1 to 10)." },
+        "totalStock": { "type": "number", "description": "The total number of copies received." },
+        "availableStock": { "type": "number", "description": "The current number of copies available in stock." }
+      },
+      "required": ["title", "gradeLevel", "totalStock", "availableStock"]
+    },
+    "Arrival": {
+      "title": "Arrival",
+      "description": "Represents a shipment of books arriving at the school.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string", "description": "The ID of the book that arrived." },
+        "quantityReceived": { "type": "number", "description": "The number of copies received in this shipment." },
+        "arrivalDate": { "type": "string", "format": "date-time", "description": "The date and time the shipment arrived." },
+        "supplier": { "type": "string", "description": "The supplier of the books." }
+      },
+      "required": ["bookId", "quantityReceived", "arrivalDate"]
+    },
+    "Distribution": {
+      "title": "Distribution",
+      "description": "Represents the distribution of a book to a student.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string", "description": "The ID of the book being distributed." },
+        "studentName": { "type": "string", "description": "The name of the student receiving the book." },
+        "studentId": { "type": "string", "description": "The ID of the student receiving the book." },
+        "gradeLevel": { "type": "string", "description": "The grade level of the student." },
+        "classSection": { "type": "string", "description": "The class section of the student." },
+        "distributionDate": { "type": "string", "format": "date-time", "description": "The date and time the book was distributed." },
+        "quantity": { "type": "number", "description": "The number of copies distributed." }
+      },
+      "required": ["bookId", "studentName", "gradeLevel", "distributionDate", "quantity"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Represents a user of the system.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "description": "The email address of the user." },
+        "role": { "type": "string", "enum": ["admin", "staff"], "description": "The role of the user." },
+        "displayName": { "type": "string", "description": "The display name of the user." }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/books/{bookId}": { "schema": "Book", "description": "Collection of books in the inventory." },
+    "/arrivals/{arrivalId}": { "schema": "Arrival", "description": "Collection of book arrival records." },
+    "/distributions/{distributionId}": { "schema": "Distribution", "description": "Collection of book distribution records." },
+    "/users/{userId}": { "schema": "User", "description": "Collection of user profiles and roles." }
+  }
+}
